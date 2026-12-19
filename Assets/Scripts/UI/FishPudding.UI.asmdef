@@ -1,0 +1,17 @@
+{
+    "name": "FishPudding.UI",
+    "rootNamespace": "FishPudding.UI",
+    "references": [
+        "UnityEngine.UI",
+        "FishPudding.Save"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

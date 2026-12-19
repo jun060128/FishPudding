@@ -1,0 +1,19 @@
+{
+    "name": "FishPudding.App",
+    "rootNamespace": "FishPudding.App",
+    "references": [
+        "FishPudding.Player",
+        "FishPudding.UI",
+        "FishPudding.Save",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
