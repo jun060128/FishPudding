@@ -174,14 +174,9 @@ namespace FishPudding.Save
                     return new SaveLoadResult(SaveOperationStatus.Corrupted);
                 }
 
-                if (data.version != SaveData.CurrentVersion)
+                if (!SaveDataMigrator.TryMigrate(data, out SaveOperationStatus failureStatus))
                 {
-                    return new SaveLoadResult(SaveOperationStatus.UnsupportedVersion);
-                }
-
-                if (data.player == null)
-                {
-                    data.player = new PlayerSaveData();
+                    return new SaveLoadResult(failureStatus);
                 }
 
                 return new SaveLoadResult(SaveOperationStatus.Success, data);

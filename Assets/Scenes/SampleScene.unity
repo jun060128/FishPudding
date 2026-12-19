@@ -1058,7 +1058,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1595876324}
   m_Father: {fileID: 1000000501}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &330585547
@@ -3940,6 +3941,7 @@ GameObject:
   - component: {fileID: 1000000502}
   - component: {fileID: 1000000503}
   - component: {fileID: 1000000504}
+  - component: {fileID: 1000000505}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -4007,6 +4009,24 @@ MonoBehaviour:
   _cameraPivot: {fileID: 330585546}
   _lookSensitivity: 0.1
   _maxPitchDegrees: 85
+--- !u!114 &1000000505
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000000500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6a519ee805420748861533bc989ba95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FishPudding.Weapons::FishPudding.Weapons.WeaponController
+  _weapons:
+  - {fileID: 11400000, guid: 278f3ec827ed37d4bab6e4348b18364f, type: 2}
+  - {fileID: 11400000, guid: a2b2bc922deb1ae4685f7097abc281e0, type: 2}
+  _viewRoot: {fileID: 1595876324}
+  _defaultIndex: 0
+  _actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!1 &1051311961
 GameObject:
   m_ObjectHideFlags: 0
@@ -5694,6 +5714,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1584592202}
   m_CullTransparentMesh: 1
+--- !u!1 &1595876323
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1595876324}
+  m_Layer: 0
+  m_Name: RightHandAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1595876324
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1595876323}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.28, y: -0.22, z: 0.55}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 330585546}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1671801614
 GameObject:
   m_ObjectHideFlags: 0
@@ -6099,6 +6150,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: FishPudding.App::FishPudding.App.GameFlowController
   _inputReader: {fileID: 1000000502}
   _lookController: {fileID: 1000000504}
+  _weaponController: {fileID: 1000000505}
+  _fishSpawner: {fileID: 1941324271}
   _hudView: {fileID: 1000000006}
   _mainMenuView: {fileID: 803950018}
   _saveSelectionView: {fileID: 1584592204}
@@ -6341,7 +6394,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 60
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 0
@@ -6357,6 +6410,58 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1879928050}
   m_CullTransparentMesh: 1
+--- !u!1 &1941324270
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1941324272}
+  - component: {fileID: 1941324271}
+  m_Layer: 0
+  m_Name: Fish
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1941324271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941324270}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7574aca3aa856884796331e2d4fea0de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FishPudding.Fish::FishPudding.Fish.FishSpawner
+  _fishDefinitions:
+  - {fileID: 11400000, guid: 3defb21c921d5ca45bcbdc76b228952b, type: 2}
+  - {fileID: 11400000, guid: fdf2f20da4802d34e9a8d97a3e0b2fdf, type: 2}
+  _maxFish: 12
+  _spawnInterval: 1.5
+  _fishMoveSpeed: 0.8
+  _pondCenter: {x: 0, y: -1, z: 0}
+  _pondSize: {x: 27, y: 1.3, z: 17}
+--- !u!4 &1941324272
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941324270}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2011777118
 GameObject:
   m_ObjectHideFlags: 0
@@ -6563,3 +6668,4 @@ SceneRoots:
   - {fileID: 1371938563}
   - {fileID: 1825571200}
   - {fileID: 1072158113}
+  - {fileID: 1941324272}

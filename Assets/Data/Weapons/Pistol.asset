@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f817a02039c49a1469c4068dad015301, type: 3}
+  m_Name: Pistol
+  m_EditorClassIdentifier: FishPudding.Weapons::FishPudding.Weapons.WeaponDefinition
+  _displayName: PISTOL
+  _viewPrefab: {fileID: 4691240749056324783, guid: f0776c97718bf494685355555f9e4bb6, type: 3}

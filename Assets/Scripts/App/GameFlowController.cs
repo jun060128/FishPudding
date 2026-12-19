@@ -1,8 +1,10 @@
 using System;
 using System.IO;
+using FishPudding.Fish;
 using FishPudding.Player;
 using FishPudding.Save;
 using FishPudding.UI;
+using FishPudding.Weapons;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -23,6 +25,8 @@ namespace FishPudding.App
         [Header("Gameplay")]
         [SerializeField] private PlayerInputReader _inputReader;
         [SerializeField] private PlayerLookController _lookController;
+        [SerializeField] private WeaponController _weaponController;
+        [SerializeField] private FishSpawner _fishSpawner;
 
         [Header("UI")]
         [SerializeField] private HudView _hudView;
@@ -72,6 +76,11 @@ namespace FishPudding.App
 
         private void OnEnable()
         {
+            if (_weaponController != null)
+            {
+                _weaponController.WeaponChanged += OnWeaponChanged;
+            }
+
             if (_mainMenuView != null)
             {
                 _mainMenuView.StartRequested += OnStartRequested;
@@ -102,6 +111,11 @@ namespace FishPudding.App
 
         private void OnDisable()
         {
+            if (_weaponController != null)
+            {
+                _weaponController.WeaponChanged -= OnWeaponChanged;
+            }
+
             if (_mainMenuView != null)
             {
                 _mainMenuView.StartRequested -= OnStartRequested;
@@ -219,6 +233,11 @@ namespace FishPudding.App
                 _inputReader.enabled = isPlaying;
             }
 
+            if (_weaponController != null)
+            {
+                _weaponController.enabled = isPlaying;
+            }
+
             bool keepPaused = isPaused || (isSettings && _settingsReturnState == GameFlowState.Paused);
             Time.timeScale = keepPaused ? 0f : 1f;
             SetCursorLocked(isPlaying);
@@ -226,6 +245,12 @@ namespace FishPudding.App
             if (_hudView != null)
             {
                 _hudView.SetVisible(isPlaying);
+
+                if (isPlaying)
+                {
+                    _hudView.SetWeapon(GetWeaponDisplayName(
+                        _weaponController != null ? _weaponController.CurrentWeapon : null));
+                }
             }
 
             if (_mainMenuView != null)
@@ -327,6 +352,8 @@ namespace FishPudding.App
             _activeSave = data;
             _autoSaveTimer = 0f;
             ApplyPlayerSnapshot(data.player);
+            ApplyWeaponSnapshot(data.weapon);
+            ApplyFishSnapshot(data.fish);
             SetState(GameFlowState.Playing);
         }
 
@@ -339,6 +366,8 @@ namespace FishPudding.App
 
             _activeSave.lastSavedAtUtcTicks = DateTime.UtcNow.Ticks;
             _activeSave.player = CapturePlayerSnapshot();
+            _activeSave.weapon = CaptureWeaponSnapshot();
+            _activeSave.fish = CaptureFishSnapshot();
             _saveRepository.Save(_activeSlotIndex, _activeSave);
         }
 
@@ -362,7 +391,9 @@ namespace FishPudding.App
                 createdAtUtcTicks = now,
                 lastSavedAtUtcTicks = now,
                 playTimeSeconds = 0d,
-                player = snapshot
+                player = snapshot,
+                weapon = CaptureWeaponSnapshot(),
+                fish = CaptureFishSnapshot()
             };
         }
 
@@ -391,6 +422,125 @@ namespace FishPudding.App
 
             _lookController.transform.position = snapshot.position;
             _lookController.RestoreView(snapshot.yaw, snapshot.pitch);
+        }
+
+        private WeaponSaveData CaptureWeaponSnapshot()
+        {
+            var snapshot = new WeaponSaveData();
+            if (_weaponController != null)
+            {
+                snapshot.equippedWeaponId = _weaponController.CurrentWeaponId;
+            }
+
+            return snapshot;
+        }
+
+        private void ApplyWeaponSnapshot(WeaponSaveData snapshot)
+        {
+            if (_weaponController == null)
+            {
+                return;
+            }
+
+            string weaponId = snapshot != null ? snapshot.equippedWeaponId : null;
+            if (string.IsNullOrEmpty(weaponId))
+            {
+                _weaponController.SelectDefaultWeapon();
+                return;
+            }
+
+            if (!_weaponController.SelectWeaponById(weaponId))
+            {
+                Debug.LogWarning(
+                    $"[{nameof(GameFlowController)}] Saved weapon '{weaponId}' was not found; " +
+                    "falling back to the default weapon.");
+                _weaponController.SelectDefaultWeapon();
+            }
+        }
+
+        private FishSpawnerSaveData CaptureFishSnapshot()
+        {
+            var snapshot = new FishSpawnerSaveData();
+            if (_fishSpawner == null)
+            {
+                return snapshot;
+            }
+
+            FishSpawnerState state = _fishSpawner.CaptureState();
+            snapshot.spawnTimer = state.SpawnTimer;
+            if (state.Fish == null)
+            {
+                return snapshot;
+            }
+
+            for (int i = 0; i < state.Fish.Count; i++)
+            {
+                FishSpawnState fish = state.Fish[i];
+                snapshot.fish.Add(new FishSaveData
+                {
+                    definitionId = fish.DefinitionId,
+                    position = fish.Position,
+                    rotation = fish.Rotation,
+                    target = fish.Target,
+                    retargetTimer = fish.RetargetTimer
+                });
+            }
+
+            return snapshot;
+        }
+
+        private void ApplyFishSnapshot(FishSpawnerSaveData snapshot)
+        {
+            if (_fishSpawner == null)
+            {
+                return;
+            }
+
+            var state = new FishSpawnerState();
+            if (snapshot != null)
+            {
+                state.SpawnTimer = snapshot.spawnTimer;
+                if (snapshot.fish != null)
+                {
+                    for (int i = 0; i < snapshot.fish.Count; i++)
+                    {
+                        FishSaveData fish = snapshot.fish[i];
+                        if (fish == null)
+                        {
+                            continue;
+                        }
+
+                        state.Fish.Add(new FishSpawnState
+                        {
+                            DefinitionId = fish.definitionId,
+                            Position = fish.position,
+                            Rotation = fish.rotation,
+                            Target = fish.target,
+                            RetargetTimer = fish.retargetTimer
+                        });
+                    }
+                }
+            }
+
+            _fishSpawner.RestoreState(state);
+        }
+
+        private void OnWeaponChanged(WeaponDefinition weapon)
+        {
+            if (_hudView != null)
+            {
+                _hudView.SetWeapon(GetWeaponDisplayName(weapon));
+            }
+        }
+
+        private static string GetWeaponDisplayName(WeaponDefinition weapon)
+        {
+            if (weapon == null)
+            {
+                return "NONE";
+            }
+
+            return string.IsNullOrEmpty(weapon.DisplayName) ? weapon.name : weapon.DisplayName;
         }
 
         private void OnMainMenuSettingsRequested()

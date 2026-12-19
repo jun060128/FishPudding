@@ -5,6 +5,8 @@
         "FishPudding.Player",
         "FishPudding.UI",
         "FishPudding.Save",
+        "FishPudding.Weapons",
+        "FishPudding.Fish",
         "Unity.InputSystem"
     ],
     "includePlatforms": [],
